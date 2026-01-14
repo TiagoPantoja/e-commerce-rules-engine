@@ -1,0 +1,25 @@
+package com.api.rules;
+import com.api.rules.domain.model.DiscountContext;
+import com.api.rules.domain.model.CartItem;
+
+import java.math.BigDecimal;
+
+rule "BLACK_FRIDAY_ELECTRONICS"
+when
+    $c : DiscountContext(appliedRules not contains "BLACK_FRIDAY_ELECTRONICS")
+    exists (CartItem(category == "ELECTRONICS") from $c.items)
+    eval($c.getCartTotal().compareTo(new BigDecimal("1000")) > 0)
+then
+    $c.setDiscountPercentage($c.getDiscountPercentage().add(new BigDecimal("10.0")));
+    $c.getAppliedRules().add("BLACK_FRIDAY_ELECTRONICS");
+    update($c);
+end
+
+rule "LOYALTY_GOLD_USER"
+when
+    $c : DiscountContext(userTags contains "GOLD", discountPercentage < 25)
+then
+    $c.setDiscountPercentage($c.getDiscountPercentage().add(new BigDecimal("5.0")));
+    $c.getAppliedRules().add("LOYALTY_GOLD_USER");
+    update($c);
+end
